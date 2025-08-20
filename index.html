@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ushodaya Book Store</title>
+  <style>
+    :root{
+      --bg:#ffffff;           /* white */
+      --text:#0b0b0b;         /* black-ish */
+      --green:#16a34a;        /* green */
+      --green-600:#15803d;
+      --blue:#2563eb;         /* blue */
+      --blue-700:#1d4ed8;
+      --muted:#f3f4f6;        /* light gray */
+      --border:#e5e7eb;       /* border gray */
+      --danger:#ef4444;
+      --warning:#f59e0b;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;}
+    body{
+      font-family: system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,"Noto Sans","Apple Color Emoji","Segoe UI Emoji";
+      background:var(--bg); color:var(--text);
+    }
+    /* Layout */
+    header{
+      position:sticky; top:0; z-index:50; backdrop-filter:saturate(180%) blur(8px);
+      background: rgba(255,255,255,0.9); border-bottom:1px solid var(--border);
+    }
+    .container{max-width:1200px;margin:0 auto;padding:16px}
+    .nav{display:flex;align-items:center;gap:14px}
+    .nav a{color:var(--text);text-decoration:none;font-weight:600;padding:8px 12px;border-radius:12px}
+    .nav a.active{background:var(--muted)}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:900}
+    .brand .logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--green),var(--blue));display:grid;place-items:center;color:white;font-weight:900}
+    .spacer{flex:1}
+    .btn{border:none;border-radius:14px;padding:10px 14px;font-weight:700;cursor:pointer}
+    .btn.primary{background:var(--blue);color:white}
+    .btn.primary:hover{background:var(--blue-700)}
+    .btn.success{background:var(--green);color:white}
+    .btn.success:hover{background:var(--green-600)}
+    .btn.light{background:var(--muted)}
+    .btn.danger{background:var(--danger);color:white}
+    .chip{padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:var(--bg)}
+
+    main{padding:24px 0}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+    .col-3{grid-column: span 3}
+    .col-4{grid-column: span 4}
+    .col-6{grid-column: span 6}
+    .col-8{grid-column: span 8}
+    .col-12{grid-column: span 12}
+    @media (max-width:1000px){
+      .col-3,.col-4,.col-6,.col-8{grid-column: span 6}
+    }
+    @media (max-width:700px){
+      .grid{grid-template-columns:repeat(2,1fr)}
+      .col-12,.col-8,.col-6,.col-4,.col-3{grid-column: span 2}
+    }
+
+    /* Hero */
+    .hero{background:linear-gradient(135deg,rgba(22,163,74,0.1),rgba(37,99,235,0.1));border:1px solid var(--border);border-radius:20px;padding:28px}
+    .hero h1{margin:0;font-size:clamp(24px,4vw,38px)}
+    .hero p{margin:8px 0 0;color:#374151}
+
+    /* Filters */
+    .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+    .filters input[type="search"]{padding:10px 12px;border:1px solid var(--border);border-radius:12px;min-width:240px}
+    .filters select{padding:10px 12px;border:1px solid var(--border);border-radius:12px}
+
+    /* Cards */
+    .card{border:1px solid var(--border);border-radius:18px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+    .card .thumb{height:160px;background:linear-gradient(135deg,rgba(37,99,235,0.15),rgba(22,163,74,0.15));display:flex;align-items:center;justify-content:center}
+    .card img{max-height:150px;object-fit:contain}
+    .card .body{padding:14px;display:flex;flex-direction:column;gap:8px}
+    .price{font-weight:900}
+    .strike{color:#6b7280;text-decoration:line-through;font-weight:600;margin-left:6px}
+    .tag{font-size:12px;background:var(--muted);display:inline-block;padding:4px 8px;border-radius:999px;border:1px solid var(--border)}
+
+    /* Tables */
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:12px;border-bottom:1px solid var(--border);text-align:left}
+    tfoot td{font-weight:800}
+
+    /* Sections */
+    section[hidden]{display:none}
+
+    /* Forms */
+    .stack{display:flex;flex-direction:column;gap:10px}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    input,select,textarea{padding:10px 12px;border:1px solid var(--border);border-radius:12px;width:100%}
+
+    .pill{display:inline-flex;gap:8px;align-items:center;padding:6px 10px;border-radius:999px;border:1px solid var(--border)}
+
+    footer{border-top:1px solid var(--border);padding:26px 0;color:#6b7280}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo">U</div>
+        <div>
+          <div style="font-size:18px;line-height:1">Ushodaya</div>
+          <div style="font-size:12px;color:#374151;line-height:1">Book Store</div>
+        </div>
+      </div>
+      <a href="#/" data-link>Home</a>
+      <a href="#/shop" data-link>Shop</a>
+      <a href="#/cart" data-link>Cart <span id="navCartCount" class="chip">0</span></a>
+      <a href="#/admin" data-link>Admin</a>
+      <div class="spacer"></div>
+      <div id="userPill" class="pill" hidden>
+        <span id="userNameTxt">Guest</span>
+        <button class="btn light" id="logoutBtn">Logout</button>
+      </div>
+      <button class="btn primary" id="loginBtn">Login</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Home -->
+    <section id="page-home" class="grid">
+      <div class="col-12 hero">
+        <h1>Welcome to Ushodaya 📚</h1>
+        <p>Discover comedy, stories, educational books, and exam papers — all in one place. Fast checkout, prices in ₹ INR, and a clean, modern look.</p>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+          <a href="#/shop" class="btn success">Start Shopping</a>
+          <a href="#/cart" class="btn light">View Cart</a>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <div class="filters">
+          <span class="chip">Top Categories</span>
+          <a class="chip" href="#/shop?category=Comedy">Comedy</a>
+          <a class="chip" href="#/shop?category=Stories">Stories</a>
+          <a class="chip" href="#/shop?category=Educational">Educational</a>
+          <a class="chip" href="#/shop?category=Exam Papers">Exam Papers</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shop -->
+    <section id="page-shop" hidden>
+      <div class="filters">
+        <input type="search" id="searchInput" placeholder="Search books, authors…" />
+        <select id="categorySelect">
+          <option value="">All Categories</option>
+          <option>Comedy</option>
+          <option>Stories</option>
+          <option>Educational</option>
+          <option>Exam Papers</option>
+        </select>
+        <select id="sortSelect">
+          <option value="popular">Sort: Popular</option>
+          <option value="priceLow">Sort: Price — Low to High</option>
+          <option value="priceHigh">Sort: Price — High to Low</option>
+          <option value="name">Sort: Name</option>
+        </select>
+      </div>
+
+      <div id="productGrid" class="grid"></div>
+    </section>
+
+    <!-- Cart -->
+    <section id="page-cart" hidden>
+      <h2>🛒 Your Cart</h2>
+      <div id="cartEmpty" class="card" style="padding:16px">Your cart is empty. <a href="#/shop">Continue shopping</a>.</div>
+      <div id="cartWrap" hidden>
+        <div class="grid">
+          <div class="col-8">
+            <div class="card">
+              <div class="body">
+                <table id="cartTable"></table>
+              </div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="card">
+              <div class="body">
+                <h3>Order Summary</h3>
+                <div id="summaryLines" class="stack"></div>
+                <button class="btn success" id="checkoutBtn">Checkout</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin -->
+    <section id="page-admin" hidden>
+      <h2>🛠️ Admin Dashboard</h2>
+      <div class="grid">
+        <div class="col-6">
+          <div class="card">
+            <div class="body">
+              <h3>Add / Edit Book</h3>
+              <div class="stack">
+                <div class="row">
+                  <input id="admTitle" placeholder="Title" />
+                  <input id="admAuthor" placeholder="Author" />
+                </div>
+                <div class="row">
+                  <select id="admCategory">
+                    <option>Comedy</option>
+                    <option>Stories</option>
+                    <option>Educational</option>
+                    <option>Exam Papers</option>
+                  </select>
+                  <input id="admPrice" type="number" min="1" step="1" placeholder="Price (₹)" />
+                </div>
+                <input id="admImage" placeholder="Image URL (optional)" />
+                <textarea id="admDesc" rows="3" placeholder="Short description"></textarea>
+                <div class="row">
+                  <button class="btn success" id="admSave">Save Book</button>
+                  <button class="btn light" id="admReset">Reset</button>
+                </div>
+                <small>Tip: Demo admin login → <b>admin</b> / <b>admin123</b></small>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="card">
+            <div class="body">
+              <h3>Inventory</h3>
+              <table id="admTable"></table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Login -->
+    <section id="page-login" hidden>
+      <div class="grid">
+        <div class="col-6">
+          <div class="card">
+            <div class="body">
+              <h3>Login</h3>
+              <div class="stack">
+                <select id="roleSelect">
+                  <option value="user">User</option>
+                  <option value="admin">Admin</option>
+                </select>
+                <input id="loginUser" placeholder="Username" />
+                <input id="loginPass" type="password" placeholder="Password" />
+                <button class="btn primary" id="doLogin">Sign In</button>
+                <div><small>Demo user → <b>user</b> / <b>user123</b></small></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="hero">
+            <h3>Why create an account?</h3>
+            <ul>
+              <li>Sync your cart across visits (stored in your browser)</li>
+              <li>Faster checkout</li>
+              <li>Exclusive educational bundles & exam paper sets</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">© <span id="year"></span> Ushodaya Book Store • Built with ❤️ in India • Colors: White, Black, Green, Blue</div>
+  </footer>
+
+  <script>
+    // ---------------------- Utilities ----------------------
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+    const formatINR = (n) => new Intl.NumberFormat('en-IN', { style:'currency', currency:'INR', maximumFractionDigits: 0 }).format(n);
+
+    const store = {
+      get(key, def){ try{ return JSON.parse(localStorage.getItem(key)) ?? def } catch { return def } },
+      set(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+    };
+
+    // ---------------------- Data ----------------------
+    const DEFAULT_PRODUCTS = [
+      {id:'b1', title:'Laugh Out Loud', author:'R. Menon', category:'Comedy', price:249, desc:'A light-hearted collection of Indian humor.', img:''},
+      {id:'b2', title:'Chai-Time Stories', author:'A. Iyer', category:'Stories', price:299, desc:'Short stories to read with a cup of chai.', img:''},
+      {id:'b3', title:'Mathematics Essentials (Class 10)', author:'K. Rao', category:'Educational', price:499, desc:'Crack the basics with clear explanations.', img:''},
+      {id:'b4', title:'English Grammar Guide', author:'S. Kapoor', category:'Educational', price:399, desc:'Simple rules, plenty of examples.', img:''},
+      {id:'b5', title:'Previous Year Question Papers – JEE Mains', author:'Exam Cell', category:'Exam Papers', price:699, desc:'Solved papers with detailed solutions.', img:''},
+      {id:'b6', title:'LOL Again!', author:'M. Khan', category:'Comedy', price:199, desc:'Even more jokes & situational comedy.', img:''},
+      {id:'b7', title:'Monsoon Tales', author:'P. Reddy', category:'Stories', price:349, desc:'Heart-warming tales set across India.', img:''},
+      {id:'b8', title:'Science Workbook (Class 8)', author:'Team Edu', category:'Educational', price:279, desc:'Practice questions with answers.', img:''},
+      {id:'b9', title:'CBSE Sample Papers – Class 12', author:'CBSE Prep', category:'Exam Papers', price:599, desc:'Board-style sample papers.', img:''}
+    ];
+
+    function ensureProducts(){
+      if(!store.get('ushodaya_products')){
+        store.set('ushodaya_products', DEFAULT_PRODUCTS);
+      }
+      return store.get('ushodaya_products', DEFAULT_PRODUCTS);
+    }
+
+    // ---------------------- Auth ----------------------
+    const DEMO_USERS = {
+      user: { username:'user', password:'user123', role:'user' },
+      admin:{ username:'admin', password:'admin123', role:'admin' }
+    };
+
+    function currentUser(){ return store.get('ushodaya_user', null); }
+    function setUser(u){ store.set('ushodaya_user', u); renderNavbar(); }
+
+    // ---------------------- Router ----------------------
+    const routes = ['#/','#/shop','#/cart','#/login','#/admin'];
+    function navigate(hash){
+      if(!hash) hash = '#/';
+      if(!routes.includes(hash.split('?')[0])) hash = '#/';
+      location.hash = hash;
+      renderRoute();
+    }
+
+    window.addEventListener('hashchange', renderRoute);
+
+    function renderRoute(){
+      const h = location.hash || '#/'
+      $$('#page-home, #page-shop, #page-cart, #page-login, #page-admin').forEach(el=>el.hidden=true);
+      $$('header .nav a[data-link]').forEach(a=>a.classList.toggle('active', a.getAttribute('href')===h.split('?')[0]));
+
+      switch(h.split('?')[0]){
+        case '#/': $('#page-home').hidden=false; break;
+        case '#/shop': $('#page-shop').hidden=false; renderProducts(); break;
+        case '#/cart': $('#page-cart').hidden=false; renderCart(); break;
+        case '#/login': $('#page-login').hidden=false; break;
+        case '#/admin':
+          if(!currentUser() || currentUser().role!=='admin'){ navigate('#/login'); alert('Admin access required'); return; }
+          $('#page-admin').hidden=false; renderAdmin(); break;
+      }
+    }
+
+    // ---------------------- Products & Shop ----------------------
+    function productCard(p){
+      const holder = 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="160"><rect width="100%" height="100%" fill="white"/><rect x="0" y="0" width="300" height="160" fill="url(#g)"/><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#dbeafe"/><stop offset="100%" stop-color="#dcfce7"/></linearGradient></defs><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Arial" font-size="16" fill="#1f2937">${p.title.replace(/&/g,'&amp;')}</text></svg>`);
+      return `
+        <div class="col-3">
+          <div class="card">
+            <div class="thumb">${p.img ? `<img src="${p.img}" alt="${p.title}">` : `<img src="${holder}" alt="${p.title}">`}</div>
+            <div class="body">
+              <div class="tag">${p.category}</div>
+              <div style="font-weight:800">${p.title}</div>
+              <div style="color:#374151">by ${p.author}</div>
+              <div>
+                <span class="price">${formatINR(p.price)}</span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <button class="btn success" data-add="${p.id}">Add to Cart</button>
+                <button class="btn light" data-buy="${p.id}">Buy Now</button>
+              </div>
+            </div>
+          </div>
+        </div>`
+    }
+
+    function renderProducts(){
+      const products = ensureProducts();
+      const q = $('#searchInput')?.value?.toLowerCase() || '';
+      const cat = $('#categorySelect')?.value || new URLSearchParams(location.hash.split('?')[1]).get('category') || '';
+      if(cat && $('#categorySelect')) $('#categorySelect').value = cat;
+      const sort = $('#sortSelect')?.value || 'popular';
+
+      let list = products.filter(p =>
+        (!q || [p.title,p.author,p.category].join(' ').toLowerCase().includes(q)) &&
+        (!cat || p.category===cat)
+      );
+
+      if(sort==='priceLow') list.sort((a,b)=>a.price-b.price);
+      if(sort==='priceHigh') list.sort((a,b)=>b.price-a.price);
+      if(sort==='name') list.sort((a,b)=>a.title.localeCompare(b.title));
+
+      $('#productGrid').innerHTML = list.map(productCard).join('');
+
+      // Wire buttons
+      $$('#productGrid [data-add]').forEach(btn=>btn.addEventListener('click', e=>{
+        addToCart(btn.getAttribute('data-add'));
+      }));
+      $$('#productGrid [data-buy]').forEach(btn=>btn.addEventListener('click', e=>{
+        addToCart(btn.getAttribute('data-buy'));
+        navigate('#/cart');
+      }));
+    }
+
+    // ---------------------- Cart ----------------------
+    function getCart(){ return store.get('ushodaya_cart', []); }
+    function setCart(c){ store.set('ushodaya_cart', c); updateCartCount(); }
+    function updateCartCount(){ $('#navCartCount').textContent = getCart().reduce((s,i)=>s+i.qty,0); }
+
+    function addToCart(id){
+      const products = ensureProducts();
+      const p = products.find(x=>x.id===id);
+      if(!p) return;
+      const cart = getCart();
+      const row = cart.find(x=>x.id===id);
+      if(row) row.qty += 1; else cart.push({id, qty:1});
+      setCart(cart);
+      // Toast
+      const t = document.createElement('div');
+      t.textContent = `${p.title} added to cart`; t.style.position='fixed'; t.style.bottom='16px'; t.style.right='16px'; t.style.background='var(--green)'; t.style.color='white'; t.style.padding='10px 14px'; t.style.borderRadius='12px';
+      document.body.appendChild(t); setTimeout(()=>t.remove(), 1300);
+    }
+
+    function renderCart(){
+      const products = ensureProducts();
+      const cart = getCart();
+      if(cart.length===0){ $('#cartEmpty').hidden=false; $('#cartWrap').hidden=true; return; }
+      $('#cartEmpty').hidden=true; $('#cartWrap').hidden=false;
+
+      // Build rows
+      let rows = '';
+      let subtotal = 0;
+      cart.forEach(ci=>{
+        const p = products.find(x=>x.id===ci.id);
+        if(!p) return;
+        const line = p.price * ci.qty; subtotal += line;
+        rows += `
+          <tr>
+            <td style="width:48px"><span class="tag">${p.category}</span></td>
+            <td><b>${p.title}</b><div style='color:#6b7280'>by ${p.author}</div></td>
+            <td>${formatINR(p.price)}</td>
+            <td>
+              <input data-qty="${p.id}" type="number" min="1" step="1" value="${ci.qty}" style="width:80px" />
+            </td>
+            <td>${formatINR(line)}</td>
+            <td><button class="btn danger" data-remove="${p.id}">Remove</button></td>
+          </tr>`
+      });
+      $('#cartTable').innerHTML = `
+        <thead>
+          <tr><th>Type</th><th>Book</th><th>Price</th><th>Qty</th><th>Line Total</th><th></th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      `;
+
+      // Summary (India GST example: 5% on books often 0%/5%; we show 5% demo)
+      const gstRate = 0.05;
+      const gst = Math.round(subtotal * gstRate);
+      const shipping = subtotal > 999 ? 0 : 49; // Free shipping over ₹999
+      const total = subtotal + gst + shipping;
+
+      $('#summaryLines').innerHTML = `
+        <div class="row"><div class="spacer">Subtotal</div><div><b>${formatINR(subtotal)}</b></div></div>
+        <div class="row"><div class="spacer">GST (5%)</div><div>${formatINR(gst)}</div></div>
+        <div class="row"><div class="spacer">Shipping</div><div>${shipping?formatINR(shipping):'<span class="tag">Free</span>'}</div></div>
+        <hr/>
+        <div class="row"><div class="spacer">Total</div><div style="font-size:20px">${formatINR(total)}</div></div>
+      `;
+
+      // Wire events
+      $$('#cartTable [data-qty]').forEach(inp=> inp.addEventListener('input', ()=>{
+        const id = inp.getAttribute('data-qty');
+        const cart = getCart();
+        const row = cart.find(x=>x.id===id);
+        let val = parseInt(inp.value||'1'); if(isNaN(val)||val<1) val=1; row.qty = val; setCart(cart); renderCart();
+      }));
+      $$('#cartTable [data-remove]').forEach(btn=> btn.addEventListener('click', ()=>{
+        const id = btn.getAttribute('data-remove');
+        const cart = getCart().filter(x=>x.id!==id); setCart(cart); renderCart();
+      }));
+
+      $('#checkoutBtn').onclick = ()=>{
+        if(!currentUser()){ navigate('#/login'); alert('Please login to checkout.'); return; }
+        alert('Order placed! Thank you for shopping at Ushodaya.');
+        setCart([]); renderCart();
+      };
+    }
+
+    // ---------------------- Admin ----------------------
+    let editId = null;
+    function renderAdmin(){
+      const products = ensureProducts();
+      // table
+      $('#admTable').innerHTML = `
+        <thead>
+          <tr><th>Category</th><th>Title</th><th>Author</th><th>Price</th><th style="width:180px">Actions</th></tr>
+        </thead>
+        <tbody>
+          ${products.map(p=>`
+            <tr>
+              <td>${p.category}</td>
+              <td>${p.title}</td>
+              <td>${p.author}</td>
+              <td>${formatINR(p.price)}</td>
+              <td>
+                <button class="btn light" data-edit="${p.id}">Edit</button>
+                <button class="btn danger" data-del="${p.id}">Delete</button>
+              </td>
+            </tr>`).join('')}
+        </tbody>`;
+      // actions
+      $$('#admTable [data-del]').forEach(b=> b.onclick = ()=>{
+        const id = b.getAttribute('data-del');
+        const list = ensureProducts().filter(p=>p.id!==id);
+        store.set('ushodaya_products', list); renderAdmin();
+      });
+      $$('#admTable [data-edit]').forEach(b=> b.onclick = ()=>{
+        const id = b.getAttribute('data-edit');
+        const p = ensureProducts().find(x=>x.id===id); if(!p) return;
+        editId = id;
+        $('#admTitle').value=p.title; $('#admAuthor').value=p.author; $('#admCategory').value=p.category; $('#admPrice').value=p.price; $('#admImage').value=p.img||''; $('#admDesc').value=p.desc||'';
+        window.scrollTo({top:0,behavior:'smooth'});
+      });
+    }
+
+    function resetAdminForm(){
+      editId = null; $('#admTitle').value=''; $('#admAuthor').value=''; $('#admCategory').value='Comedy'; $('#admPrice').value=''; $('#admImage').value=''; $('#admDesc').value='';
+    }
+
+    $('#admReset')?.addEventListener('click', resetAdminForm);
+    $('#admSave')?.addEventListener('click', ()=>{
+      const title = $('#admTitle').value.trim();
+      const author = $('#admAuthor').value.trim();
+      const category = $('#admCategory').value;
+      const price = parseInt($('#admPrice').value||'0');
+      const img = $('#admImage').value.trim();
+      const desc = $('#admDesc').value.trim();
+      if(!title || !author || !price){ alert('Please fill Title, Author, and Price'); return; }
+      let list = ensureProducts();
+      if(editId){
+        list = list.map(p=> p.id===editId? {...p,title,author,category,price,img,desc}:p);
+      }else{
+        const id = 'b'+Math.random().toString(36).slice(2,8);
+        list = [{id,title,author,category,price,img,desc}, ...list];
+      }
+      store.set('ushodaya_products', list); resetAdminForm(); renderAdmin(); alert('Saved!');
+    });
+
+    // ---------------------- Login ----------------------
+    $('#loginBtn').addEventListener('click', ()=> navigate('#/login'));
+    $('#logoutBtn').addEventListener('click', ()=>{ setUser(null); navigate('#/'); });
+
+    function renderNavbar(){
+      const u = currentUser();
+      if(u){ $('#userPill').hidden=false; $('#loginBtn').hidden=true; $('#userNameTxt').textContent = `${u.role==='admin'?'Admin':'User'}: ${u.username}` }
+      else { $('#userPill').hidden=true; $('#loginBtn').hidden=false; }
+    }
+
+    $('#doLogin').addEventListener('click', ()=>{
+      const role = $('#roleSelect').value;
+      const username = $('#loginUser').value.trim();
+      const password = $('#loginPass').value.trim();
+      const demo = DEMO_USERS[role];
+      if(username===demo.username && password===demo.password){
+        setUser({username, role});
+        navigate(role==='admin' ? '#/admin' : '#/');
+      }else{
+        alert('Invalid credentials. Try the demo accounts shown on the page.');
+      }
+    });
+
+    // ---------------------- Filters wiring ----------------------
+    $('#searchInput')?.addEventListener('input', ()=> renderProducts());
+    $('#categorySelect')?.addEventListener('change', ()=> renderProducts());
+    $('#sortSelect')?.addEventListener('change', ()=> renderProducts());
+
+    // ---------------------- Init ----------------------
+    ensureProducts();
+    updateCartCount();
+    renderNavbar();
+    $('#year').textContent = new Date().getFullYear();
+
+    if(!location.hash) navigate('#/'); else renderRoute();
+  </script>
+</body>
+</html>
